@@ -1,0 +1,16 @@
+.git
+.gitignore
+.Rhistory
+.RData
+.Rproj.user
+renv/library
+renv/staging
+renv/python
+renv/sandbox
+*.Rproj
+*.log
+*.tmp
+__pycache__
+
+# 重要：不要忽略 renv/cellar
+!renv/cellar

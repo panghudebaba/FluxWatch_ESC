@@ -1,0 +1,9 @@
+/* FluxWatch custom styles */
+
+body {
+  font-family: Arial, sans-serif;
+}
+
+.fluxwatch-title {
+  font-weight: 600;
+}

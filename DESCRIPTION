@@ -1,0 +1,42 @@
+Package: FluxWatch
+Title: FluxWatch Shiny Application
+Version: 0.0.0.9000
+Authors@R: 
+    person("li", "hj", , "your.email@example.com", role = c("aut", "cre"))
+Description: Provides an interactive Shiny application for hydrological
+    data processing, water-quality visualization, flux estimation,
+    experimental design, AI-assisted analysis, and report generation.
+License: file LICENSE
+Imports:
+    base64enc,
+    cellranger,
+    dplyr,
+    DT,
+    EGRET,
+    EGRETci,
+    ggplot2,
+    graphics,
+    grDevices,
+    here,
+    httr,
+    jsonlite,
+    knitr,
+    loadflex,
+    patchwork,
+    plotly,
+    readxl,
+    RiverLoad,
+    rloadest,
+    rmarkdown,
+    scales,
+    shiny,
+    shinydashboard,
+    shinyjs,
+    stats,
+    tools,
+    utils
+Config/testthat/edition: 3
+Encoding: UTF-8
+LazyData: true
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 7.3.3

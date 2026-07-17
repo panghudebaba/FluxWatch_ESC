@@ -1,0 +1,166 @@
+---
+title: "阿里云部署全流程梳理-hjli-20260708"
+author: "hjli"
+date: "2026-07-08"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+基本流程
+1.本地确认 devtools::load_all(); run_app() 能运行
+2.确认 DESCRIPTION 里的 Package 名是 FluxWatch
+3.生成 renv.lock
+4.新建 Dockerfile
+5.新建 .dockerignore
+6.买阿里云 ECS，Ubuntu 24.04，4核8G 起
+7.配置安全组，只开放 22、80、443
+8.安装 Docker
+9.上传 FluxWatch 项目到服务器
+10.docker build + ShinyProxy + Caddy 跑起来
+
+
+
+
+# 1 检查项目的完整性
+
+
+# 2 准备 Docker 部署文件
+
+```{r }
+
+# 在项目根目录运行：E:/FluxWatch
+
+dir.create("docker", showWarnings = FALSE)
+
+r_version <- paste0(R.version$major, ".", R.version$minor)
+renv_version <- as.character(packageVersion("renv"))
+
+writeLines(
+  c(
+    sprintf("ARG R_VERSION=%s", r_version),
+    "FROM rocker/r-ver:${R_VERSION}",
+    "",
+    sprintf("ARG RENV_VERSION=%s", renv_version),
+    "",
+    "ENV RENV_CONFIG_AUTOLOADER_ENABLED=false \\",
+    "    RENV_CONFIG_CACHE_ENABLED=false \\",
+    "    RENV_PATHS_LIBRARY=/opt/renv/library \\",
+    "    PORT=3838",
+    "",
+    "RUN apt-get update && apt-get install -y --no-install-recommends \\",
+    "    build-essential \\",
+    "    git \\",
+    "    pandoc \\",
+    "    libcurl4-openssl-dev \\",
+    "    libssl-dev \\",
+    "    libxml2-dev \\",
+    "    libgit2-dev \\",
+    "    libgdal-dev \\",
+    "    libgeos-dev \\",
+    "    libproj-dev \\",
+    "    libudunits2-dev \\",
+    "    && rm -rf /var/lib/apt/lists/*",
+    "",
+    "WORKDIR /app",
+    "",
+    "RUN R -q -e \"install.packages('renv', repos = 'https://cloud.r-project.org')\"",
+    "",
+    "COPY renv.lock renv.lock",
+    "COPY .Rprofile .Rprofile",
+    "COPY renv/activate.R renv/activate.R",
+    "COPY renv/settings.json renv/settings.json",
+    "COPY renv/cellar renv/cellar",
+    "",
+    "RUN R -q -e \"renv::restore(prompt = FALSE)\"",
+    "",
+    "COPY . .",
+    "",
+    "EXPOSE 3838",
+    "",
+    "CMD [\"Rscript\", \"docker/start-app.R\"]"
+  ),
+  "Dockerfile"
+)
+
+writeLines(
+  c(
+    ".git",
+    ".gitignore",
+    ".Rhistory",
+    ".RData",
+    ".Rproj.user",
+    "renv/library",
+    "renv/staging",
+    "renv/python",
+    "renv/sandbox",
+    "*.Rproj",
+    "*.log",
+    "*.tmp",
+    "__pycache__",
+    "",
+    "# 重要：不要忽略 renv/cellar",
+    "!renv/cellar"
+  ),
+  ".dockerignore"
+)
+
+writeLines(
+  c(
+    "services:",
+    "  fluxwatch:",
+    "    build:",
+    "      context: .",
+    "      args:",
+    sprintf("        R_VERSION: \"%s\"", r_version),
+    "    image: fluxwatch:latest",
+    "    container_name: fluxwatch",
+    "    ports:",
+    "      - \"3838:3838\"",
+    "    environment:",
+    "      PORT: \"3838\"",
+    "    restart: unless-stopped"
+  ),
+  "docker-compose.yml"
+)
+
+writeLines(
+  c(
+    "options(",
+    "  shiny.host = \"0.0.0.0\",",
+    "  shiny.port = as.integer(Sys.getenv(\"PORT\", \"3838\"))",
+    ")",
+    "",
+    "if (requireNamespace(\"pkgload\", quietly = TRUE)) {",
+    "  pkgload::load_all(\"/app\")",
+    "} else {",
+    "  devtools::load_all(\"/app\")",
+    "}",
+    "",
+    "FluxWatch::run_app()"
+  ),
+  "docker/start-app.R"
+)
+
+cat(
+  "Docker 部署文件已生成：\n",
+  "- Dockerfile\n",
+  "- .dockerignore\n",
+  "- docker-compose.yml\n",
+  "- docker/start-app.R\n"
+)
+
+
+```
+
+
+
+# 3 购买阿里云资源
+
+
+
+
+
+

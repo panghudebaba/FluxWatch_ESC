@@ -1,0 +1,6 @@
+dev/
+global.R
+renv.lock
+.Rhistory
+.RData
+.Rproj.user/
